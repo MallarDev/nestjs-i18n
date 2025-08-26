@@ -38,8 +38,7 @@ export type TranslateOptions = {
 
 @Injectable()
 export class I18nService<K = Record<string, unknown>>
-  implements I18nTranslator<K>, OnModuleDestroy
-{
+  implements I18nTranslator<K>, OnModuleDestroy {
   private supportedLanguages: string[];
   private translations: I18nTranslation;
   private pluralRules = new Map<string, Intl.PluralRules>();
@@ -108,9 +107,8 @@ export class I18nService<K = Record<string, unknown>>
     );
 
     if (translationsByLanguage == null || !translation) {
-      const translationKeyMissing = `Translation "${
-        key as string
-      }" in "${lang}" does not exist.`;
+      const translationKeyMissing = `Translation "${key as string
+        }" in "${lang}" does not exist.`;
       if (lang !== this.i18nOptions.fallbackLanguage || !!defaultValue) {
         if (this.i18nOptions.logging && this.i18nOptions.throwOnMissingKey) {
           this.logger.error(translationKeyMissing);
@@ -197,7 +195,10 @@ export class I18nService<K = Record<string, unknown>>
       options = args;
     }
 
-    const lang = options.lookupProperty(options.data.root, 'i18nLang');
+    const lang = 
+      options.lookupProperty(options.data.root, 'i18nLang') || 
+      I18nContext.current()?.lang || 
+      this.i18nOptions.fallbackLanguage;
     return this.t<P>(key, { lang, args });
   };
 
@@ -276,14 +277,14 @@ export class I18nService<K = Record<string, unknown>>
         for (const nestedTranslation of nestedTranslations) {
           const result = rootTranslations
             ? ((this.translateObject(
-                nestedTranslation.key,
-                rootTranslations,
-                lang,
-                {
-                  ...options,
-                  args: { parent: options.args, ...nestedTranslation.args },
-                },
-              ) as string) ?? '')
+              nestedTranslation.key,
+              rootTranslations,
+              lang,
+              {
+                ...options,
+                args: { parent: options.args, ...nestedTranslation.args },
+              },
+            ) as string) ?? '')
             : '';
           translation =
             translation.substring(0, nestedTranslation.index - offset) +
